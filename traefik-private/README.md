@@ -36,27 +36,27 @@ Runs the services only you use: Vaultwarden (`vault.sqweeb.net`), Gitea
 One at a time. Navidrome first (least to lose), Gitea next, Vaultwarden last. Before
 moving Vaultwarden, export your vault from the app as an extra backup.
 
-| Stack | Data to copy (besides its `.env`, if any) |
-|---|---|
-| navidrome | `navidrome/data` |
-| gittea | `gittea/data` (also holds the runner's registration) |
-| vaultwarden | `vaultwarden/vw-data` |
+| Stack       | Data to copy (besides its `.env`, if any)            |
+| ----------- | ---------------------------------------------------- |
+| navidrome   | `navidrome/data`                                     |
+| gittea      | `gittea/data` (also holds the runner's registration) |
+| vaultwarden | `vaultwarden/vw-data`                                |
 
 For each one:
 
-1. On docker-04: `docker compose -f <stack>/docker-compose.yml down`
+1. On docker: `docker compose -f <stack>/docker-compose.yml down`
 2. On docker-private, copy its data, keeping owners and permissions:
    ```bash
    sudo rsync -aHAX --numeric-ids --rsync-path="sudo rsync" \
-     meder@docker-04:/home/meder/homelab/<dir>/ /home/meder/homelab/<dir>/
+     meder@docker:/home/meder/homelab/<dir>/ /home/meder/homelab/<dir>/
    ```
-3. Move its line from `hosts/docker-04` to `hosts/docker-private` (commit, pull on
+3. Move its line from `hosts/docker` to `hosts/docker-private` (commit, pull on
    both VMs), then run `docker compose -f <stack>/docker-compose.yml up -d` on
    docker-private.
 4. In Route53, point its A record at `PRIVATE_IP`. TTL is 300, so allow up to five
    minutes.
 5. Check that it works from home and over the VPN, and returns 403 from your phone on
-   cellular with the VPN off. Delete the old data on docker-04 after a week or so.
+   cellular with the VPN off. Delete the old data on docker after a week or so.
 
 ## Moving WireGuard
 
@@ -64,12 +64,12 @@ WireGuard changes more than the others: it switches to host networking so VPN
 clients keep their `10.8.0.x` addresses (which `private-only` allows) instead of
 appearing as a Docker address. Its compose file gets updated at that point.
 
-1. Check which wg-easy version docker-04 runs (shown in the admin page footer).
+1. Check which wg-easy version docker runs (shown in the admin page footer).
    `:latest` is v15, which is set up in its admin page instead of the `WG_*` variables
    in `wireguard/docker-compose.yml`. The compose file has to match the version.
-2. Stop it on docker-04 and copy `wireguard/config` (it holds the server and client
+2. Stop it on docker and copy `wireguard/config` (it holds the server and client
    keys, so existing clients keep working).
-3. Router: forward UDP 51820 to `PRIVATE_IP` instead of docker-04.
+3. Router: forward UDP 51820 to `PRIVATE_IP` instead of docker.
 4. Route53: add `wg.sqweeb.net` A `PRIVATE_IP` for the admin page. `vpn.sqweeb.net`
    stays a public record pointing at your home IP, because that's the VPN endpoint.
 5. Start it on docker-private, then regenerate client configs if DNS or AllowedIPs

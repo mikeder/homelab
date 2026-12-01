@@ -2,11 +2,12 @@
 
 
 navidrome/data/
-tvremote/data/
 recikeep/data/
 valheim/data/
 minecraft/data/
 vaultwarden/vw-data/
+unifi/data/
+# old Network Application data, kept for rollback
 unifi/config/
 unifi/mongo-data/
 traefik/acme.json

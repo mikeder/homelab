@@ -14,7 +14,7 @@ services:
     container_name: recikeep
     # Built by recikeep's CI and pushed to Gitea's container registry on each vX.Y.Z tag.
     # Pulls work without docker login while mikeder's packages are public. If they
-    # become private: docker login git.sqweeb.net on docker-04 with a read:package token,
+    # become private: docker login git.sqweeb.net on docker with a read:package token,
     # and mount ~/.docker/config.json into Watchtower as /config.json.
     image: git.sqweeb.net/mikeder/recikeep:latest
     restart: unless-stopped

@@ -1,27 +1,40 @@
+# UniFi OS Server (UniFi Network, plus the login and app layer a UniFi console has).
+# Ubiquiti publishes no Docker image; this community one repackages the official release:
+# https://github.com/lemker/unifi-os-server. Migration and adoption: unifi/README.md.
 services:
-  unifi-db:
-    container_name: unifi-db
-    image: mongo:7.0
+  unifi-os-server:
+    container_name: unifi-os-server
+    image: ghcr.io/lemker/unifi-os-server:v1.8.0 # UniFi OS Server 5.1.42
     restart: unless-stopped
-    network_mode: host
-    env_file: .env
-    volumes:
-      - /home/meder/homelab/unifi/mongo-data:/data/db
-      - /home/meder/homelab/unifi/init-mongo.sh:/docker-entrypoint-initdb.d/init-mongo.sh:ro
-
-  unifi-network-application:
-    container_name: unifi-network-application
-    image: lscr.io/linuxserver/unifi-network-application:latest
-    restart: unless-stopped
-    network_mode: host
-    depends_on:
-      - unifi-db
+    # It runs systemd, which needs the host's cgroups and these tmpfs mounts.
+    cgroup: host
+    cap_add:
+      - NET_RAW
+      - NET_ADMIN
+    tmpfs:
+      - /run:exec
+      - /run/lock
+      - /tmp:exec
+      - /var/lib/journal
+      - /var/opt/unifi/tmp:size=64m
     environment:
-      PUID: 1000
-      PGID: 1000
-      TZ: America/New_York
-      MONGO_HOST: 127.0.0.1
-      MONGO_PORT: 27017
-    env_file: .env
+      # Address the APs report to: http://<this>:8080/inform
+      - UOS_SYSTEM_IP=192.168.1.248
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    ports:
+      - 11443:443 # web UI
+      - 8080:8080 # device inform
+      - 3478:3478/udp # STUN
+      - 10003:10003/udp # device discovery
+      - 6789:6789 # mobile speed test
+      - 5514:5514/udp # remote syslog
     volumes:
-      - /home/meder/homelab/unifi/config:/config
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+      - /home/meder/homelab/unifi/data/persistent:/persistent
+      - /home/meder/homelab/unifi/data/var-log:/var/log
+      - /home/meder/homelab/unifi/data/data:/data
+      - /home/meder/homelab/unifi/data/srv:/srv
+      - /home/meder/homelab/unifi/data/var-lib-unifi:/var/lib/unifi
+      - /home/meder/homelab/unifi/data/var-lib-mongodb:/var/lib/mongodb
+      - /home/meder/homelab/unifi/data/etc-rabbitmq-ssl:/etc/rabbitmq/ssl

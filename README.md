@@ -13,7 +13,7 @@ Internet ──► home router ──┬─ TCP 80/443 ─► Traefik ─┬─ 
 ```
 
 - **Host:** one Proxmox machine (16 GB RAM). Everything runs on a single Docker VM,
-  **docker-04** (`192.168.1.248`). FreeNAS runs on a separate machine and provides the
+  **docker** (`192.168.1.248`). FreeNAS runs on a separate machine and provides the
   music share.
 - **Ingress:** Traefik v3 routes by hostname. Each stack declares its routes with Docker
   labels.
@@ -46,29 +46,29 @@ These routers use the `private-only` middleware ([traefik/rules.yml](traefik/rul
 so anyone outside the LAN, VPN and Docker networks gets 403, even if they send the
 hostname to the public IP.
 
-| Stack                       | Hostname                                            | What it is                                                                           |
-| --------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| [vaultwarden](vaultwarden/) | `vault`                                             | Password manager (Bitwarden-compatible)                                              |
-| [gittea](gittea/)           | `git`                                               | Gitea and its Actions runner. Also the Go module host (`git.sqweeb.net/mikeder/...`) |
-| [navidrome](navidrome/)     | `music`                                             | Music streaming from `/mnt/music` (FreeNAS)                                          |
-| [wireguard](wireguard/)     | `wg` (admin page); `vpn` is the public VPN endpoint | wg-easy VPN                                                                          |
-| [tvremote](tvremote/)       | `tv` (start page), `tv1`, `tv2`, `tv3`              | Web remotes for the Samsung TVs, one per TV, with Wake-on-LAN. No login: `private-only` is the only lock |
+| Stack                       | Hostname                                            | What it is                                                                                               |
+| --------------------------- | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| [vaultwarden](vaultwarden/) | `vault`                                             | Password manager (Bitwarden-compatible)                                                                  |
+| [gittea](gittea/)           | `git`                                               | Gitea and its Actions runner. Also the Go module host (`git.sqweeb.net/mikeder/...`)                     |
+| [navidrome](navidrome/)     | `music`                                             | Music streaming from `/mnt/music` (FreeNAS)                                                              |
+| [wireguard](wireguard/)     | `wg` (admin page); `vpn` is the public VPN endpoint | wg-easy VPN                                                                                              |
 | [recikeep](recikeep/)       | `recipes`                                           | Recipe box: imports recipes from URLs and photos (Claude). No login, and photo import spends API credits |
+| [unifi](unifi/)             | `192.168.1.248:11443` (no hostname)                 | UniFi OS Server: manages the APs. Not behind Traefik. See [unifi/README.md](unifi/README.md)             |
 
 Not deployed yet: [traefik-private](traefik-private/), the Traefik for docker-private.
 
 ## Network and DNS
 
-**Router port forwards to docker-04:** TCP 80, 443 and 25565; UDP 51820. Nothing else is
+**Router port forwards to docker:** TCP 80, 443 and 25565; UDP 51820. Nothing else is
 needed. Every web service goes through Traefik, and no stack publishes other ports.
-The exception is tvremote: it uses host networking, so its remotes also listen on LAN
-ports 3081–3083.
+The exception is unifi, which publishes LAN ports for its UI (11443) and for the APs
+(see [unifi/docker-compose.yml](unifi/docker-compose.yml)).
 
 **Public hostnames** are Route53 CNAMEs to `sqweeb.net`, whose A record is the home IP.
 When the home IP changes, only that one record needs updating.
 
-**Private hostnames** resolve to docker-04's LAN IP in two places:
-- **Router local DNS** (`vault`, `git`, `music`, `wg`, `tv`, `tv1`–`tv3`, `recipes` → `192.168.1.248`). LAN devices and VPN
+**Private hostnames** resolve to docker's LAN IP in two places:
+- **Router local DNS** (`vault`, `git`, `music`, `wg`, `recipes` → `192.168.1.248`). LAN devices and VPN
   clients use this. The router won't pass private IPs from public DNS through, so these
   entries are required.
 - **Route53** CNAMEs to `docker.sqweeb.net` (A `192.168.1.248`). These are for devices
@@ -77,7 +77,7 @@ When the home IP changes, only that one record needs updating.
 
 ## Running it
 
-Each VM runs the stacks listed in `hosts/<its hostname>` ([hosts/docker-04](hosts/docker-04)):
+Each VM runs the stacks listed in `hosts/<its hostname>` ([hosts/docker](hosts/docker)):
 
 ```bash
 ./start.sh      # docker compose up -d for each stack
@@ -103,8 +103,7 @@ These are never committed (`**/.env` is in [.gitignore](.gitignore)).
 | larpa, dungeons          | `TGP_SERVER_KEY`                                                                             |
 | gittea                   | `GITEA_RUNNER_REGISTRATION_TOKEN`                                                            |
 | wireguard                | `WG_HOST`, `WG_UI_DOMAIN`, `WG_ADMIN_PASSWORD_HASH` ([.env.example](wireguard/.env.example)) |
-| tvremote                 | `TV1_IP`, `TV1_MAC`, … for each TV (not secret, just specific to this house) ([.env.example](tvremote/.env.example)) |
-| recikeep                 | `ANTHROPIC_API_KEY` for photo import; optional ([.env.example](recikeep/.env.example)) |
+| recikeep                 | `ANTHROPIC_API_KEY` for photo import; optional ([.env.example](recikeep/.env.example))       |
 
 Data directories (`*/data`, `vaultwarden/vw-data`, `traefik/acme.json`, …) stay on the
 server and are gitignored too.
@@ -112,7 +111,7 @@ server and are gitignored too.
 ## Adding a service
 
 1. Create `<stack>/docker-compose.yml` on the external `proxy` network, with Traefik
-   labels (the template below), and add the stack to `hosts/docker-04`.
+   labels (the template below), and add the stack to `hosts/docker`.
 2. **Public:** add a Route53 CNAME `<name>.sqweeb.net → sqweeb.net`.
    **Private:** add `middlewares=private-only@file` to the https router, plus a router
    DNS entry and a Route53 CNAME to `docker.sqweeb.net`.
@@ -179,7 +178,7 @@ vmgenid: b74c87a6-b8f7-42ae-a47c-14c426cfb856
 ```
 
 
-VM 101 `docker-04` on "liquidwhite" host
+VM 101 `docker` on "liquidwhite" host
 
 ```bash
 # root@liquidwhite:/etc/pve/qemu-server# cat 101.conf
@@ -188,7 +187,7 @@ boot: order=scsi0;net0
 cores: 4
 cpu: host
 memory: 12288
-name: docker-04
+name: docker
 net0: virtio=2E:4D:B8:80:EE:A3,bridge=vmbr0,firewall=1
 numa: 1
 onboot: 1
