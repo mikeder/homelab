@@ -53,7 +53,7 @@ hostname to the public IP.
 | [navidrome](navidrome/)     | `music`                                             | Music streaming from `/mnt/music` (FreeNAS)                                                              |
 | [wireguard](wireguard/)     | `wg` (admin page); `vpn` is the public VPN endpoint | wg-easy VPN                                                                                              |
 | [recikeep](recikeep/)       | `recipes`                                           | Recipe box: imports recipes from URLs and photos (Claude). No login, and photo import spends API credits |
-| [unifi](unifi/)             | `192.168.1.248:11443` (no hostname)                 | UniFi OS Server: manages the APs. Not behind Traefik. See [unifi/README.md](unifi/README.md)             |
+| [unifi](unifi/)             | `unifi`                                             | UniFi OS Server: manages the APs. See [unifi/README.md](unifi/README.md)             |
 
 Not deployed yet: [traefik-private](traefik-private/), the Traefik for docker-private.
 
@@ -61,14 +61,14 @@ Not deployed yet: [traefik-private](traefik-private/), the Traefik for docker-pr
 
 **Router port forwards to docker:** TCP 80, 443 and 25565; UDP 51820. Nothing else is
 needed. Every web service goes through Traefik, and no stack publishes other ports.
-The exception is unifi, which publishes LAN ports for its UI (11443) and for the APs
+The exception is unifi, which also publishes LAN ports for its UI (11443) and for the APs
 (see [unifi/docker-compose.yml](unifi/docker-compose.yml)).
 
 **Public hostnames** are Route53 CNAMEs to `sqweeb.net`, whose A record is the home IP.
 When the home IP changes, only that one record needs updating.
 
 **Private hostnames** resolve to docker's LAN IP in two places:
-- **Router local DNS** (`vault`, `git`, `music`, `wg`, `recipes` → `192.168.1.248`). LAN devices and VPN
+- **Router local DNS** (`vault`, `git`, `music`, `wg`, `recipes`, `unifi` → `192.168.1.248`). LAN devices and VPN
   clients use this. The router won't pass private IPs from public DNS through, so these
   entries are required.
 - **Route53** CNAMEs to `docker.sqweeb.net` (A `192.168.1.248`). These are for devices

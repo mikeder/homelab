@@ -1,6 +1,8 @@
 # UniFi OS Server
 
-Web UI: `https://192.168.1.248:11443` (self-signed certificate, LAN/VPN only).
+Web UI: `https://unifi.sqweeb.net` (LAN/VPN only, routed in
+[traefik/rules.yml](../traefik/rules.yml)). If Traefik is down:
+`https://192.168.1.248:11443` (self-signed certificate).
 
 ## Migrating from the Network Application
 
