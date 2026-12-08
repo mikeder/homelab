@@ -13,7 +13,7 @@ services:
       TYPE: "PAPER"
       TZ: "America/New_York"
       USE_AIKAR_FLAGS: "true"
-      VERSION: "26.3"
+      VERSION: "26.4"
     volumes:
       - /home/meder/homelab/minecraft/data:/data
     # keep stdin/tty open so `docker attach minecraft` gives a server console
