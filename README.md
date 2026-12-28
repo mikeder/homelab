@@ -31,6 +31,7 @@ Internet ──► home router ──┬─ TCP 80/443 ─► Traefik ─┬─ 
 | Stack                     | Hostname            | What it is                                                                                              | Updates    |
 | ------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------- | ---------- |
 | [traefik](traefik/)       | —                   | Reverse proxy and TLS. Dashboard on `localhost:8888` (SSH tunnel)                                       | manual     |
+| [ddns](ddns/)             | —                   | Keeps the `sqweeb.net` A record in Route53 on the home IP (checks every 5 min)                          | manual     |
 | [index](index/)           | `sqweeb.net`, `www` | Landing page: nginx serving [index/site](index/site/)                                                   | manual     |
 | [gridlock](gridlock/)     | `gridlock`          | Gridlock web game                                                                                       | Watchtower |
 | [dungeons](dungeons/)     | `dungeons`          | Dungeon Loot Adventure; co-op server at `/ws`                                                           | Watchtower |
@@ -65,7 +66,8 @@ The exception is unifi, which also publishes LAN ports for its UI (11443) and fo
 (see [unifi/docker-compose.yml](unifi/docker-compose.yml)).
 
 **Public hostnames** are Route53 CNAMEs to `sqweeb.net`, whose A record is the home IP.
-When the home IP changes, only that one record needs updating.
+When the home IP changes, only that one record needs updating, and the
+[ddns](ddns/) stack does that automatically.
 
 **Private hostnames** resolve to docker's LAN IP in two places:
 - **Router local DNS** (`vault`, `git`, `music`, `wg`, `recipes`, `unifi` → `192.168.1.248`). LAN devices and VPN
@@ -99,6 +101,7 @@ These are never committed (`**/.env` is in [.gitignore](.gitignore)).
 | Stack                    | Needs                                                                                        |
 | ------------------------ | -------------------------------------------------------------------------------------------- |
 | traefik, traefik-private | Route53 keys for the DNS challenge ([.env.example](traefik/.env.example))                    |
+| ddns                     | Route53 keys that can only update the apex A record ([.env.example](ddns/.env.example))      |
 | tgp                      | `AUTH_KEY`, `TGP_DB_PASSWORD`, … ([tgp/README.md](tgp/README.md))                            |
 | larpa, dungeons          | `TGP_SERVER_KEY`                                                                             |
 | gittea                   | `GITEA_RUNNER_REGISTRATION_TOKEN`                                                            |

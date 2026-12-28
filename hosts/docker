@@ -1,6 +1,7 @@
 # Stacks on docker (the public VM). start.sh, update.sh and restart.sh run the list
 # named after this machine's hostname. Lines starting with # are skipped.
 traefik
+ddns
 index
 gridlock
 dungeons

@@ -1,0 +1,19 @@
+services:
+  ddns:
+    # Official AWS CLI image; update-ip.sh only needs bash, curl and aws.
+    image: amazon/aws-cli:2.34.23
+    container_name: ddns
+    restart: unless-stopped
+    entrypoint: ["/bin/bash", "/update-ip.sh"]
+    environment:
+      # Keys for the ddns IAM user (ddns/iam-ddns-policy.json): it can only UPSERT the
+      # sqweeb.net A record. Secret: lives in ddns/.env on the server. See ddns/README.md.
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID:?set AWS_ACCESS_KEY_ID in ddns/.env}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY:?set AWS_SECRET_ACCESS_KEY in ddns/.env}
+      - AWS_REGION=us-east-1
+      - HOSTED_ZONE_ID=Z3LJL2436H8SQE
+      - RECORD_NAME=sqweeb.net
+      - TTL=300
+      - INTERVAL=300
+    volumes:
+      - /home/meder/homelab/ddns/update-ip.sh:/update-ip.sh:ro
