@@ -4,5 +4,5 @@ traefik-private
 recikeep
 # navidrome
 gittea
-# vaultwarden
-# watchtower
+vaultwarden
+watchtower
