@@ -28,6 +28,8 @@ services:
 
       # enable traefik ingress
       - traefik.enable=true
+      # The API is also on the internal tgp network, which Traefik can't reach.
+      - traefik.docker.network=proxy
 
       # https web
       - traefik.http.routers.tinygameplatform-https.tls=true

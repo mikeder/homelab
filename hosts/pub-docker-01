@@ -1,11 +1,11 @@
 # Stacks on pub-docker-01. start.sh, update.sh and restart.sh run the list named after this
 # machine's hostname. Uncomment each stack once its data has moved (see MIGRATION.md).
 traefik
-# index
-# gridlock
-# dungeons
-# matchbox
-# tgp
-# larpa
+index
+gridlock
+dungeons
+matchbox
+tgp
+larpa
 # minecraft
-# watchtower
+watchtower

@@ -35,3 +35,5 @@ http:
           - main: sqweeb.net
             sans:
               - "*.sqweeb.net"
+          # The wildcard covers one level only, so this name needs its own certificate.
+          - main: api.tgp.sqweeb.net
