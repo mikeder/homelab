@@ -2,5 +2,5 @@
 # machine's hostname. Uncomment each stack once its data has moved (see MIGRATION.md).
 traefik-private
 ddns
-# unifi
+unifi
 # wireguard
