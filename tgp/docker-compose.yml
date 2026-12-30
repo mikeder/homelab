@@ -3,8 +3,10 @@ services:
     container_name: tinygameplatform-api
     image: git.sqweeb.net/mikeder/tinygameplatform:api
     depends_on:
-      - db
-      - migrate
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     environment:
       - AUTH_KEY=${AUTH_KEY}
       - AUTH_ISSUER=${AUTH_ISSUER}
@@ -78,19 +80,31 @@ services:
       - tgp
     volumes:
       - /home/meder/homelab/tgp/data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "tgp", "-d", "tgp"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
 
   migrate:
     container_name: tinygameplatform-migrate
     image: git.sqweeb.net/mikeder/tinygameplatform:migrate
     restart: on-failure
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     environment:
       - DATABASEHOST=db
       - DATABASEUSER=tgp
       - DATABASEPASSWORD=${TGP_DB_PASSWORD:?set TGP_DB_PASSWORD in tgp/.env}
     networks:
       - tgp
+    labels:
+      # This container runs once and exits. These let watchtower update it while it's
+      # stopped, and run the new version. Watchtower starts it before the api but
+      # doesn't wait for it to finish.
+      - com.centurylinklabs.watchtower.include-stopped=true
+      - com.centurylinklabs.watchtower.revive-stopped=true
 
 networks:
   # The database's network: internal (no internet, no Traefik), shared by api and migrate.
