@@ -126,6 +126,10 @@ To work on one stack: `docker compose -f <stack>/docker-compose.yml up -d`.
 Traefik doesn't reload its `rules.yml` after `git pull` replaces it (Docker keeps
 the old file mounted), so restart Traefik after pulling a change to it.
 
+After a reboot, every stack starts by itself. Navidrome needs help, because Docker doesn't
+retry if the music share isn't reachable yet: meder's crontab on priv-docker-01 runs
+[navidrome/start-on-boot.sh](navidrome/start-on-boot.sh).
+
 ### Setting up another VM
 
 Install Docker, clone this repo to `/home/meder/homelab` (compose files use absolute
