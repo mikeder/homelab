@@ -4,13 +4,30 @@ http:
       redirectScheme:
         scheme: https
 
-    # Same as in traefik/rules.yml (keep them in sync). On priv and net it's a second
+    # Like the one in traefik/rules.yml, but stricter. On priv and net it's a second
     # lock: the router forwards no TCP ports to them, so the internet can't reach it anyway.
     #   192.168.1.0/24  home LAN
     #                   (on priv, VPN clients arrive as net-docker-01's LAN IP)
     #   10.8.0.0/24     WireGuard clients, if they ever arrive unmasqueraded
     #   172.16.0.0/12   Docker networks: VPN clients on net, the Gitea runner on priv
+    # pub-docker-01 (192.168.1.228) is left out on purpose: see firewall/README.md.
     private-only:
+      ipAllowList:
+        sourceRange:
+          # 192.168.1.0/24 without 192.168.1.228
+          - 192.168.1.0/25
+          - 192.168.1.128/26
+          - 192.168.1.192/27
+          - 192.168.1.224/30
+          - 192.168.1.229/32
+          - 192.168.1.230/31
+          - 192.168.1.232/29
+          - 192.168.1.240/28
+          - 10.8.0.0/24
+          - 172.16.0.0/12
+
+    # For Gitea only: pub-docker-01 pulls its images from there.
+    private-and-pub:
       ipAllowList:
         sourceRange:
           - 192.168.1.0/24

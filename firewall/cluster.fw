@@ -1,0 +1,5 @@
+# /etc/pve/firewall/cluster.fw
+# Master switch. A VM is filtered only if it also has its own <vmid>.fw, so for now this
+# affects pub-docker-01 only.
+[OPTIONS]
+enable: 1

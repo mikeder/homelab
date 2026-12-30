@@ -1,0 +1,31 @@
+# /etc/pve/firewall/102.fw: pub-docker-01 (192.168.1.228)
+# The internet may reach its public ports. It may reach the internet, but on the LAN only
+# DNS and Gitea's registry. Replies to allowed connections always pass.
+[OPTIONS]
+enable: 1
+dhcp: 1
+ndp: 1
+policy_in: DROP
+policy_out: ACCEPT
+
+[IPSET private] # everything that isn't the internet
+10.0.0.0/8
+100.64.0.0/10
+169.254.0.0/16
+172.16.0.0/12
+192.168.0.0/16
+
+[RULES]
+IN ACCEPT -p tcp -dport 80 # Traefik
+IN ACCEPT -p tcp -dport 443 # Traefik
+IN ACCEPT -p tcp -dport 25565 # Minecraft
+IN ACCEPT -source 192.168.1.0/24 -p tcp -dport 22 # SSH from the LAN and VPN
+IN ACCEPT -source 192.168.1.0/24 -p icmp # ping from the LAN and VPN
+
+OUT ACCEPT -source 192.168.1.228 -dest 192.168.1.1 -p udp -dport 53 # router DNS
+OUT ACCEPT -source 192.168.1.228 -dest 192.168.1.1 -p tcp -dport 53 # router DNS
+OUT ACCEPT -source 192.168.1.228 -dest 192.168.1.230 -p tcp -dport 443 # image pulls from Gitea
+OUT REJECT -dest +private -log info # the rest of the LAN
+OUT REJECT -dest 2000::/3 # IPv6: LAN devices have public addresses too
+OUT REJECT -dest fc00::/7
+OUT REJECT -dest fe80::/10

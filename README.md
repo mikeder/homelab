@@ -91,6 +91,9 @@ The exception is unifi, which also publishes LAN ports for its UI (11443) and fo
 (see [unifi/docker-compose.yml](unifi/docker-compose.yml)). The VMs use DHCP, so their
 addresses need reservations in the router.
 
+**Firewall:** Proxmox keeps pub-docker-01 off the rest of the LAN, except for DNS and pulling
+images from Gitea. See [firewall/README.md](firewall/README.md).
+
 **Public hostnames** are Route53 CNAMEs to `sqweeb.net`, whose A record is the home IP.
 When the home IP changes, only that one record needs updating, and the
 [ddns](ddns/) stack does that automatically.

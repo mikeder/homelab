@@ -1,0 +1,4 @@
+# /etc/pve/nodes/liquidwhite/host.fw
+# Leaves the Proxmox host itself unfiltered, so these rules can't lock you out of it.
+[OPTIONS]
+enable: 0
