@@ -19,7 +19,7 @@ services:
       - /var/opt/unifi/tmp:size=64m
     environment:
       # Address the APs report to: http://<this>:8080/inform
-      - UOS_SYSTEM_IP=192.168.1.248
+      - UOS_SYSTEM_IP=192.168.1.227
     extra_hosts:
       - host.docker.internal:host-gateway
     ports:

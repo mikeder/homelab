@@ -1,0 +1,8 @@
+# Stacks on priv-docker-01. start.sh, update.sh and restart.sh run the list named after this
+# machine's hostname. Uncomment each stack once its data has moved (see MIGRATION.md).
+traefik-private
+# recikeep
+# navidrome
+# gittea
+# vaultwarden
+# watchtower

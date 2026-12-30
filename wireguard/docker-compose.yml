@@ -1,7 +1,10 @@
+# wg-easy v15. Its settings (endpoint, DNS, allowed IPs, clients, admin login) live in its
+# database in wireguard/config and are edited at https://wg.sqweeb.net, not set here.
+# First-time setup imports v14's wg0.json: see MIGRATION.md.
 services:
   wg-easy:
     container_name: wg-easy
-    image: ghcr.io/wg-easy/wg-easy:latest
+    image: ghcr.io/wg-easy/wg-easy:15
     restart: unless-stopped
     networks:
       - proxy
@@ -9,23 +12,15 @@ services:
       - "51820:51820/udp"
     volumes:
       - /home/meder/homelab/wireguard/config:/etc/wireguard
+      - /lib/modules:/lib/modules:ro
     environment:
-      - LANG=en
-      - WG_HOST=${WG_HOST}
-      - PASSWORD_HASH=${WG_ADMIN_PASSWORD_HASH}
-      - WG_PORT=51820
-      - WG_DEFAULT_ADDRESS=10.8.0.x
-      - WG_DEFAULT_DNS=192.168.1.1
-      - WG_ALLOWED_IPS=0.0.0.0/0,::/0,192.168.1.0/24
-      - WG_PERSISTENT_KEEPALIVE=25
+      - DISABLE_IPV6=true # the VPN is IPv4-only
     cap_add:
       - NET_ADMIN
       - SYS_MODULE
     sysctls:
       - net.ipv4.conf.all.src_valid_mark=1
       - net.ipv4.ip_forward=1
-    devices:
-      - /dev/net/tun:/dev/net/tun
     labels:
       # enable traefik ingress
       - traefik.enable=true
@@ -33,16 +28,15 @@ services:
 
       # http web ui
       - traefik.http.routers.wg-easy-http.entrypoints=http
-      - traefik.http.routers.wg-easy-http.rule=Host(`${WG_UI_DOMAIN}`)
+      - traefik.http.routers.wg-easy-http.rule=Host(`wg.sqweeb.net`)
       - traefik.http.routers.wg-easy-http.middlewares=redirect-https
       - traefik.http.routers.wg-easy-http.service=wg-easy
 
       # https web ui
       - traefik.http.routers.wg-easy-https.tls=true
       - traefik.http.routers.wg-easy-https.entrypoints=https
-      - traefik.http.routers.wg-easy-https.tls.certresolver=letsencrypt
-      - traefik.http.routers.wg-easy-https.rule=Host(`${WG_UI_DOMAIN}`)
-      - traefik.http.routers.wg-easy-https.middlewares=private-only@file # LAN + VPN only (traefik/rules.yml)
+      - traefik.http.routers.wg-easy-https.rule=Host(`wg.sqweeb.net`)
+      - traefik.http.routers.wg-easy-https.middlewares=private-only@file # LAN + VPN only (traefik-private/rules.yml)
       - traefik.http.routers.wg-easy-https.service=wg-easy
 
 networks:

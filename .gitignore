@@ -10,6 +10,11 @@ unifi/data/
 # old Network Application data, kept for rollback
 unifi/config/
 unifi/mongo-data/
+gittea/data/
+larpa/larpa_data/
+tgp/data/
+tgp/*.sql
+wireguard/config/
 traefik/acme.json
 traefik-private/acme.json
 

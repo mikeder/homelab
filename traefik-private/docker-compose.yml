@@ -1,6 +1,6 @@
-# Traefik for the private VM (vault, git, music, wg-easy admin). Same setup as
-# traefik/, but nothing on the internet reaches it: the router forwards no TCP ports to
-# this VM. See traefik-private/README.md.
+# Traefik for the private services. Runs on both priv-docker-01 and net-docker-01, each
+# with its own certificate. Same setup as traefik/, but nothing on the internet reaches
+# it: the router forwards no TCP ports to those VMs. See MIGRATION.md.
 services:
   traefik:
     image: traefik:v3.7
@@ -14,8 +14,8 @@ services:
       - AWS_HOSTED_ZONE_ID=${AWS_HOSTED_ZONE_ID:?set AWS_HOSTED_ZONE_ID in traefik-private/.env}
     networks:
       - proxy
-    # wg-easy runs with host networking on this VM; Traefik reaches its admin page on
-    # the host (router wg-easy in rules.yml).
+    # UniFi OS Server (net-docker-01) publishes its UI on the host (router unifi in
+    # rules.yml).
     extra_hosts:
       - host.docker.internal:host-gateway
     ports:

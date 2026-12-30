@@ -1,8 +1,10 @@
 services:
   watchtower:
     container_name: watchtower
-    image: containrrr/watchtower
+    # Maintained fork; containrrr/watchtower is archived and too old for Docker 29.
+    image: nickfedor/watchtower
     restart: always
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
+    # One list for pub-docker-01 and priv-docker-01: each updates the ones it runs.
     command: --interval 60 larpa-server tinygameplatform-api tinygameplatform-site tinygameplatform-migrate gridlock dungeons dungeons-server recikeep

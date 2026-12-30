@@ -105,7 +105,6 @@ These are never committed (`**/.env` is in [.gitignore](.gitignore)).
 | tgp                      | `AUTH_KEY`, `TGP_DB_PASSWORD`, … ([tgp/README.md](tgp/README.md))                            |
 | larpa, dungeons          | `TGP_SERVER_KEY`                                                                             |
 | gittea                   | `GITEA_RUNNER_REGISTRATION_TOKEN`                                                            |
-| wireguard                | `WG_HOST`, `WG_UI_DOMAIN`, `WG_ADMIN_PASSWORD_HASH` ([.env.example](wireguard/.env.example)) |
 | recikeep                 | `ANTHROPIC_API_KEY` for photo import; optional ([.env.example](recikeep/.env.example))       |
 
 Data directories (`*/data`, `vaultwarden/vw-data`, `traefik/acme.json`, …) stay on the

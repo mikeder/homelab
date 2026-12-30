@@ -4,11 +4,12 @@ http:
       redirectScheme:
         scheme: https
 
-    # Same as in traefik/rules.yml (keep them in sync). On this VM it's a second lock:
-    # the router forwards no TCP ports here, so the internet can't reach it anyway.
+    # Same as in traefik/rules.yml (keep them in sync). On priv and net it's a second
+    # lock: the router forwards no TCP ports to them, so the internet can't reach it anyway.
     #   192.168.1.0/24  home LAN
-    #   10.8.0.0/24     WireGuard clients (wg-easy uses host networking here)
-    #   172.16.0.0/12   Docker networks, e.g. the Gitea runner and its jobs
+    #                   (on priv, VPN clients arrive as net-docker-01's LAN IP)
+    #   10.8.0.0/24     WireGuard clients, if they ever arrive unmasqueraded
+    #   172.16.0.0/12   Docker networks: VPN clients on net, the Gitea runner on priv
     private-only:
       ipAllowList:
         sourceRange:
@@ -16,24 +17,29 @@ http:
           - 10.8.0.0/24
           - 172.16.0.0/12
 
+  # UniFi OS Server's own certificate is self-signed, so Traefik can't verify it.
+  serversTransports:
+    unifi:
+      insecureSkipVerify: true
+
   routers:
-    # wg-easy admin page. wg-easy uses host networking (so VPN clients keep their
-    # 10.8.0.x addresses), which Traefik's Docker labels can't route to, so it's here.
-    # vpn.sqweeb.net stays the public VPN endpoint; the admin page is wg.sqweeb.net.
-    wg-easy-http:
-      rule: Host(`wg.sqweeb.net`)
+    # UniFi OS Server. It publishes its UI on the host and isn't on the proxy network, so
+    # it's here instead of in Docker labels. Only used on net-docker-01, where UniFi
+    # runs. APs don't use this: they report to port 8080.
+    unifi-http:
+      rule: Host(`unifi.sqweeb.net`)
       entryPoints:
         - http
       middlewares:
         - redirect-https
-      service: wg-easy
-    wg-easy:
-      rule: Host(`wg.sqweeb.net`)
+      service: unifi
+    unifi:
+      rule: Host(`unifi.sqweeb.net`)
       entryPoints:
         - https
       middlewares:
         - private-only
-      service: wg-easy
+      service: unifi
       tls: {}
 
     # Never serves traffic: requests (and renews) this VM's own wildcard certificate.
@@ -52,7 +58,8 @@ http:
               - "*.sqweeb.net"
 
   services:
-    wg-easy:
+    unifi:
       loadBalancer:
+        serversTransport: unifi
         servers:
-          - url: http://host.docker.internal:51821
+          - url: https://host.docker.internal:11443
