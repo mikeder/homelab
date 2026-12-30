@@ -2,7 +2,7 @@
 # machine's hostname. Uncomment each stack once its data has moved (see MIGRATION.md).
 traefik-private
 recikeep
-# navidrome
+navidrome
 gittea
 vaultwarden
 watchtower

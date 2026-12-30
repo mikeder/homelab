@@ -21,13 +21,25 @@ services:
       - traefik.http.routers.navidrome-https.rule=Host(`music.sqweeb.net`)
       - traefik.http.routers.navidrome-https.middlewares=private-only@file # LAN + VPN only (traefik/rules.yml)
     environment:
-      ND_SCANSCHEDULE: 1h
+      # Hourly, because Navidrome does not notice new files on an NFS share by itself.
+      ND_SCANNER_SCHEDULE: "@every 1h"
       ND_SESSIONTIMEOUT: 24h
       ND_RECENTLYADDEDBYMODTIME: "true"
       ND_ENABLESHARING: "true"
     volumes:
       - "/home/meder/homelab/navidrome/data:/data"
-      - "/mnt/music:/music:ro"
+      - music:/music:ro
+
+volumes:
+  # Mounted by Docker straight from TrueNAS (NFS share, read-only, priv-docker-01 only). If
+  # the NAS is unreachable, Navidrome fails to start instead of seeing an empty library.
+  music:
+    driver: local
+    driver_opts:
+      type: nfs
+      o: addr=truenas,ro,nfsvers=4,hard
+      device: ":/mnt/redstore/share/Music"
+
 networks:
   proxy:
     external: true
