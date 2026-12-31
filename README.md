@@ -130,12 +130,33 @@ After a reboot, every stack starts by itself. Navidrome needs help, because Dock
 retry if the music share isn't reachable yet: meder's crontab on priv-docker-01 runs
 [navidrome/start-on-boot.sh](navidrome/start-on-boot.sh).
 
+Running containers and loading sites don't prove that DNS works inside the containers, so
+check that too. This should print GitHub's address:
+
+```bash
+docker run --rm --network container:<name> alpine nslookup github.com
+```
+
+`tinygameplatform-db` can't look up names, by design: its network has no internet access.
+
 ### Setting up another VM
 
 Install Docker, clone this repo to `/home/meder/homelab` (compose files use absolute
 paths), run `docker network create proxy`, and add a `hosts/<hostname>` list. Before
 starting Traefik, copy its `.env` and create an empty `acme.json` with mode 600. Its
 certificate takes about two minutes.
+
+Give Docker a fixed DNS server in `/etc/docker/daemon.json`, then restart Docker:
+
+```json
+{ "dns": ["192.168.1.1"] }
+```
+
+Without it, containers that start at boot before the VM has its DNS settings can't look up
+any names until they are restarted.
+
+In Proxmox, turn on `discard` for the VM's disk. Otherwise deleted files stay in the
+backups and make them much bigger.
 
 ## Secrets
 
