@@ -25,6 +25,9 @@
   button { font: inherit; padding: .5rem 1.1rem; border: 1px solid var(--accent); border-radius: 6px;
     background: var(--accent); color: var(--bg); cursor: pointer; }
   button.quiet { background: none; border-color: transparent; color: var(--dim); padding-inline: 0; }
+  #toolbar { display: flex; flex-wrap: wrap; gap: .25rem; margin-bottom: -.5rem; }
+  #toolbar button { min-width: 2.5rem; padding: .35rem .65rem; background: none; border-color: transparent; color: var(--dim); }
+  #toolbar button:hover { color: var(--fg); border-color: var(--line); }
   button:disabled { opacity: .5; cursor: default; }
   :is(button, input):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 </style>
@@ -39,6 +42,14 @@
     <div class="row"><button>Remember on this device</button></div>
   </form>
   <form id="composer" hidden>
+    <div id="toolbar" role="group" aria-label="Formatting">
+      <button type="button" data-format="bold" title="Bold (Cmd/Ctrl+B)" aria-label="Bold"><b>B</b></button>
+      <button type="button" data-format="italic" title="Italic (Cmd/Ctrl+I)" aria-label="Italic"><i>I</i></button>
+      <button type="button" data-format="list">List</button>
+      <button type="button" data-format="tasks">Tasks</button>
+      <button type="button" data-format="quote">Quote</button>
+      <button type="button" data-format="link" title="Link (Cmd/Ctrl+K)">Link</button>
+    </div>
     <textarea id="text" aria-label="Entry" placeholder="Write…" autofocus></textarea>
     <div class="row">
       <button class="quiet" id="forget" type="button">Forget token</button>
@@ -47,6 +58,6 @@
     </div>
   </form>
 </main>
-<script src="compose.js"></script>
+<script src="compose.js?v=2"></script>
 </body>
 </html>

@@ -82,6 +82,89 @@ async function appendEntry(text, date) {
   }
 }
 
+// Replace a range the way typing would, so undo and the draft keep working.
+function replaceRange(start, end, text, selStart, selEnd = selStart) {
+  const box = $("text");
+  box.focus();
+  box.setSelectionRange(start, end);
+  const done = text
+    ? document.execCommand("insertText", false, text)
+    : start === end || document.execCommand("delete");
+  if (!done) {
+    box.setRangeText(text);
+    box.dispatchEvent(new Event("input"));
+  }
+  box.setSelectionRange(selStart, selEnd);
+}
+
+function toggleWrap(mark) {
+  const { value, selectionStart: start, selectionEnd: end } = $("text");
+  const n = mark.length;
+  const selected = value.slice(start, end);
+  if (start >= n && value.slice(start - n, start) === mark && value.slice(end, end + n) === mark) {
+    replaceRange(start - n, end + n, selected, start - n, end - n);
+  } else {
+    replaceRange(start, end, mark + selected + mark, start + n, end + n);
+  }
+}
+
+const LINE_PREFIX = /^(- \[[ xX]\] |- |> )/;
+
+function toggleLines(prefix) {
+  const { value, selectionStart, selectionEnd } = $("text");
+  const start = value.lastIndexOf("\n", selectionStart - 1) + 1;
+  const next = value.indexOf("\n", selectionEnd);
+  const end = next === -1 ? value.length : next;
+  const lines = value.slice(start, end).split("\n");
+  const prefixOf = (line) => line.match(LINE_PREFIX)?.[0] ?? "";
+  const filled = lines.filter((line) => line.trim());
+  const remove = filled.length > 0 && filled.every((line) => prefixOf(line) === prefix);
+  const text = lines.map((line) => {
+    if (!line.trim() && lines.length > 1) return line;
+    return (remove ? "" : prefix) + line.slice(prefixOf(line).length);
+  }).join("\n");
+  const caret = start + text.length;
+  replaceRange(start, end, text, lines.length > 1 ? start : caret, caret);
+}
+
+function insertLink() {
+  const { value, selectionStart: start, selectionEnd: end } = $("text");
+  const selected = value.slice(start, end);
+  if (/^https?:\/\/\S+$/.test(selected)) {
+    replaceRange(start, end, `[](${selected})`, start + 1);
+  } else {
+    const url = start + selected.length + 3;
+    replaceRange(start, end, `[${selected}](url)`, url, url + 3);
+  }
+}
+
+const FORMATS = {
+  bold: () => toggleWrap("**"),
+  italic: () => toggleWrap("_"),
+  list: () => toggleLines("- "),
+  tasks: () => toggleLines("- [ ] "),
+  quote: () => toggleLines("> "),
+  link: insertLink,
+};
+
+// Enter continues a list or quote; Enter on an empty item ends it.
+function continueList(event) {
+  const { value, selectionStart: caret, selectionEnd } = $("text");
+  if (event.inputType !== "insertLineBreak" || caret !== selectionEnd) return;
+  const start = value.lastIndexOf("\n", caret - 1) + 1;
+  const prefix = value.slice(start, caret).match(LINE_PREFIX)?.[0];
+  if (!prefix) return;
+  event.preventDefault();
+  const next = value.indexOf("\n", caret);
+  const line = value.slice(start, next === -1 ? value.length : next);
+  if (line.slice(prefix.length).trim()) {
+    const text = `\n${prefix.replace(/\[[xX]\]/, "[ ]")}`;
+    replaceRange(caret, caret, text, caret + text.length);
+  } else {
+    replaceRange(start, start + line.length, "", start);
+  }
+}
+
 function render() {
   const ready = Boolean(localStorage.getItem(TOKEN_KEY));
   $("setup").hidden = ready;
@@ -108,7 +191,23 @@ $("text").addEventListener("input", () => {
   $("status").textContent = "";
 });
 
+$("text").addEventListener("beforeinput", continueList);
+
+// Keep focus in the text box, so phones don't close the keyboard.
+$("toolbar").addEventListener("mousedown", (event) => event.preventDefault());
+
+$("toolbar").addEventListener("click", (event) => {
+  const format = event.target.closest("button")?.dataset.format;
+  if (format && !$("text").readOnly) FORMATS[format]();
+});
+
 $("text").addEventListener("keydown", (event) => {
+  const shortcut = { b: "bold", i: "italic", k: "link" }[event.key.toLowerCase()];
+  if (shortcut && (event.metaKey || event.ctrlKey) && !event.shiftKey && !event.altKey) {
+    event.preventDefault();
+    if (!$("text").readOnly) FORMATS[shortcut]();
+    return;
+  }
   if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
     event.preventDefault();
     $("composer").requestSubmit();
