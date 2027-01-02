@@ -22,6 +22,7 @@ services:
     restart: unless-stopped
     volumes:
       - ./data:/data
+      - ./journal:/data/gitea/public/assets/journal:ro # journal compose page, see README.md
       - /etc/localtime:/etc/localtime:ro
     networks:
       - proxy

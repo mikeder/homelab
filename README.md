@@ -158,6 +158,22 @@ any names until they are restarted.
 In Proxmox, turn on `discard` for the VM's disk. Otherwise deleted files stay in the
 backups and make them much bigger.
 
+## Journal page
+
+[gittea/journal](gittea/journal/) is a static page for writing entries in the
+[journal repo](https://git.sqweeb.net/mikeder/journal). Gitea serves it at
+<https://git.sqweeb.net/assets/journal/index.html>, so it works only from the LAN or VPN.
+It has to share Gitea's hostname because it calls the Gitea API from the browser, and
+Gitea's CORS support is off.
+
+- **Token:** on first use on each device, paste in a Gitea token (**Settings →
+  Applications**) with only repository read and write permission. The browser stores it
+  unencrypted, so use only your own devices and revoke the token if one is lost.
+- **Deploying:** `git pull` on priv-docker-01 is enough for changes to the page, though
+  browsers may cache the old version for a few hours. Don't put anything private in the
+  folder: Gitea serves it without a login.
+- **Settings:** the repo, branch and timezone are constants at the top of `compose.js`.
+
 ## Secrets
 
 Each stack that needs secrets reads them from its own `<stack>/.env` on the server.
