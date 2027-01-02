@@ -166,9 +166,19 @@ backups and make them much bigger.
 It has to share Gitea's hostname because it calls the Gitea API from the browser, and
 Gitea's CORS support is off.
 
-- **Token:** on first use on each device, paste in a Gitea token (**Settings →
-  Applications**) with only repository read and write permission. The browser stores it
-  unencrypted, so use only your own devices and revoke the token if one is lost.
+- **Account:** the page uses the restricted Gitea bot account `journal-page`, which also
+  appears as the commit author. It should be a collaborator, with write access, on the
+  journal repo only: Gitea's access tokens can't be limited to one repo, and its
+  repo-scoped deploy tokens work only for git, not the API.
+- **Token:** each device needs one, pasted in on first use. The browser stores it
+  unencrypted, so use only your own devices. This prints a new token once (use a different
+  name for each device):
+
+  ```bash
+  ssh priv docker exec -u git gitea gitea admin user generate-access-token \
+    --username journal-page --token-name <device> --scopes write:repository --raw
+  ```
+
 - **Deploying:** `git pull` on priv-docker-01 is enough for changes to the page, though
   browsers may cache the old version for a few hours. Don't put anything private in the
   folder: Gitea serves it without a login.
